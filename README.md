@@ -1,6 +1,6 @@
-# PR.Social Worker v2 — Termux + Supabase + Chrome Extension
+# PR.Social Worker folder_project_anda — Termux + Supabase + Chrome Extension
 
-Versi baru di folder `v2/` (folder root lama tetap utuh). Isi file bot,
+Versi baru di folder `folder_project_anda/` (folder root lama tetap utuh). Isi file bot,
 extension, monitor, dan schema disamakan dengan versi asli di root, tetapi
 **semua kredensial (token PR.Social, username IG, Supabase URL, dan key)
 sengaja dikosongkan** agar aman di repo publik. Isi punya Anda sendiri secara
@@ -23,7 +23,7 @@ bot_termux.py  ──►  Supabase (public.tasks)  ──►  Chrome Extension
   database. Extension **tidak pernah** memanggil API PR.Social.
 - Reward hanya diisi bot setelah laporan diterima PR.Social.
 
-## Isi folder `v2/`
+## Isi folder `folder_project_anda/`
 
 | File | Fungsi |
 | --- | --- |
@@ -31,7 +31,7 @@ bot_termux.py  ──►  Supabase (public.tasks)  ──►  Chrome Extension
 | `supabase/schema.sql` | Skema tabel `tasks` + RLS + trigger `updated_at` |
 | `monitor/index.html` | Dashboard pemantauan antrean |
 | `extension/` | Chrome extension (Manifest V3, versi `2.0.0`) |
-| `extension/README.md` | Detail extension v2 |
+| `extension/README.md` | Detail extension folder_project_anda |
 
 ## Status task
 
@@ -49,13 +49,13 @@ bot_termux.py  ──►  Supabase (public.tasks)  ──►  Chrome Extension
 ### 1. Supabase
 
 1. Buat project di [supabase.com](https://supabase.com).
-2. **SQL Editor** → tempel isi `v2/supabase/schema.sql` → **Run**.
+2. **SQL Editor** → tempel isi `folder_project_anda/supabase/schema.sql` → **Run**.
    (Aman dijalankan di project yang sama dengan v1; skema tabelnya sama.)
 3. Catat **Project URL** dan **anon public key** dari Project Settings → API.
 
 ### 2. Bot Termux
 
-Konfigurasi ada di bagian `KONFIGURASI` `v2/bot_termux.py` dan bisa dioverride
+Konfigurasi ada di bagian `KONFIGURASI` `folder_project_anda/bot_termux.py` dan bisa dioverride
 lewat environment variable. Nilai default di repo sengaja kosong — isi lokal:
 
 ```python
@@ -119,7 +119,7 @@ Perilaku bot:
 *bisa pakai hp asal browser suport extension seperti kiwi browser,titanium broser dll
 
 1. Buka `chrome://extensions` → aktifkan **Developer mode** → **Load unpacked**
-   → pilih folder `v2/extension/`.
+   → pilih folder `folder_project_anda/extension/`.
 2. `defaults.js` sengaja kosong di repo publik. Setelah Load unpacked, popup
    akan membuka **⚙ Pengaturan** — isi **Username Instagram**, **Project URL**,
    dan **Anon/public key** → **Tes koneksi Supabase** → **Simpan**. Nilai
@@ -145,7 +145,7 @@ Alur extension:
 
 ## Memantau
 
-- **Dashboard** (`v2/monitor/index.html`): isi Supabase URL + anon key, lihat
+- **Dashboard** (`folder_project_anda/monitor/index.html`): isi Supabase URL + anon key, lihat
   kartu ringkasan (Pending / Diproses / Done hari ini / Gagal hari ini / Reward
   hari ini) dan 40 task terakhir. Auto-refresh 5 detik.
 - **Popup extension**: status, antrean Supabase (pending/proses/done/gagal),
@@ -195,8 +195,8 @@ limit 20;
 - Link mati tidak pernah dilaporkan selesai; dilepas via `/cancel` / `/ignore`
   sesuai aturan PR.Social.
 - Auto-klik Like/Follow melanggar ToS Instagram dan berisiko akun dibatasi.
-- Folder `v2/` bersih dari kredensial: token PR.Social, username IG, Supabase
-  URL, dan key tidak disertakan. Isi secara lokal di `v2/bot_termux.py` / env
+- Folder `folder_project_anda/` bersih dari kredensial: token PR.Social, username IG, Supabase
+  URL, dan key tidak disertakan. Isi secara lokal di `folder_project_anda/bot_termux.py` / env
   (jangan di-commit) dan lewat popup extension (`chrome.storage.local`).
   Jangan commit `.prsocial_state.json`, `.prsocial.lock`, `.env`, atau
   `__pycache__/`. RLS `schema.sql` hanya membuka `tasks` untuk
