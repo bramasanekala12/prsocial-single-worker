@@ -116,6 +116,7 @@ Perilaku bot:
   hapus `.prsocial_state.json` saat bot sedang jeda.
 
 ### 3. Chrome Extension
+*bisa pakai hp asal browser suport extension seperti kiwi browser,titanium broser dll
 
 1. Buka `chrome://extensions` → aktifkan **Developer mode** → **Load unpacked**
    → pilih folder `v2/extension/`.
