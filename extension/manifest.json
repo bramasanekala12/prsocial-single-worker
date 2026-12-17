@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "PR.Social Worker",
+  "version": "1.0.7",
+  "description": "Ambil task IG dari PR.Social, buka link-nya, dan lapor otomatis setelah dikerjakan.",
+  "permissions": ["storage", "alarms", "tabs", "notifications"],
+  "host_permissions": [
+    "https://api.pr.social/*",
+    "https://*.supabase.co/*",
+    "https://instagram.com/*",
+    "https://www.instagram.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "PR.Social Worker",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://instagram.com/*", "https://www.instagram.com/*"],
+      "js": ["instagram.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

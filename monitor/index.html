@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PR.Social Worker — Monitor</title>
+    <style>
+      :root {
+        --bg: #080f1c;
+        --card: #101a2c;
+        --card-2: #162238;
+        --border: #1f2d47;
+        --text: #e6edf7;
+        --muted: #8fa3c0;
+        --green: #22c55e;
+        --red: #ef4444;
+        --amber: #f59e0b;
+        --blue: #3b82f6;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 14px;
+        padding: 24px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      header p {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .spacer { flex: 1; }
+
+      button {
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--card-2);
+        color: var(--text);
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+
+      button:hover { border-color: #2f4f80; }
+
+      button.primary {
+        background: #15803d;
+        border-color: transparent;
+      }
+
+      button.primary:hover { background: #16a34a; }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 16px;
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+      }
+
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      label.grow { flex: 1; min-width: 220px; }
+
+      input[type="text"], input[type="password"] {
+        background: #0b1526;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        padding: 9px 10px;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        width: 100%;
+      }
+
+      input:focus { border-color: #2f4f80; }
+
+      .status-line {
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+
+      .dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.65); }
+      .dot.err { background: var(--red); }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+      }
+
+      .card .value {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .card .label {
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-top: 4px;
+      }
+
+      .card.pending .value { color: #bfdbfe; }
+      .card.processing .value { color: var(--amber); }
+      .card.done .value { color: var(--green); }
+      .card.failed .value { color: #fca5a5; }
+      .card.reward .value { color: #86efac; }
+
+      .table-wrap { overflow-x: auto; }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        min-width: 760px;
+      }
+
+      thead th {
+        text-align: left;
+        color: var(--muted);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      tbody td {
+        padding: 9px 10px;
+        border-bottom: 1px solid rgba(31, 45, 71, 0.6);
+        vertical-align: top;
+      }
+
+      tbody tr:hover { background: rgba(22, 34, 56, 0.55); }
+
+      .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+      }
+
+      .badge.pending { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+      .badge.processing { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+      .badge.done { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+      .badge.failed { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+      .badge.skipped { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+      .badge.like { background: rgba(59, 130, 246, 0.14); color: #bfdbfe; }
+      .badge.follow { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; }
+
+      a { color: #7dd3fc; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+
+      .muted { color: var(--muted); }
+      .small { font-size: 11px; }
+      .mono { font-family: Consolas, monospace; font-size: 11px; }
+      .error-text { color: #fca5a5; word-break: break-word; }
+
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 26px 10px;
+        font-size: 12px;
+      }
+
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">⚡</div>
+      <div>
+        <h1>PR.Social Worker — Monitor</h1>
+        <p>Pemantauan antrean task Supabase</p>
+      </div>
+      <div class="spacer"></div>
+      <button id="btnRefresh" type="button">↻ Refresh</button>
+    </header>
+
+    <!-- Konfigurasi -->
+    <section id="configPanel" class="panel">
+      <div class="row">
+        <label class="grow">
+          <span>Supabase Project URL</span>
+          <input id="inpUrl" type="text" placeholder="https://xxxx.supabase.co" spellcheck="false" />
+        </label>
+        <label class="grow">
+          <span>Anon / public key</span>
+          <input id="inpKey" type="password" placeholder="eyJhbGciOi..." spellcheck="false" />
+        </label>
+        <button id="btnSave" class="primary" type="button">Simpan &amp; muat</button>
+        <button id="btnForget" type="button">Lupakan</button>
+      </div>
+      <div class="status-line">
+        <span id="connDot" class="dot"></span>
+        <span id="connText">Belum terhubung</span>
+        <span>•</span>
+        <label style="flex-direction: row; align-items: center; gap: 6px; cursor: pointer">
+          <input id="chkAuto" type="checkbox" checked />
+          <span>Auto-refresh 5 detik</span>
+        </label>
+        <span id="lastUpdated"></span>
+      </div>
+    </section>
+
+    <!-- Kartu ringkasan -->
+    <section id="summary" class="cards hidden">
+      <div class="card pending">
+        <div id="vPending" class="value">0</div>
+        <div class="label">Pending</div>
+      </div>
+      <div class="card processing">
+        <div id="vProcessing" class="value">0</div>
+        <div class="label">Diproses</div>
+      </div>
+      <div class="card done">
+        <div id="vDone" class="value">0</div>
+        <div class="label">Done hari ini</div>
+      </div>
+      <div class="card failed">
+        <div id="vFailed" class="value">0</div>
+        <div class="label">Gagal hari ini</div>
+      </div>
+      <div class="card reward">
+        <div id="vReward" class="value">$0.00</div>
+        <div class="label">Reward hari ini</div>
+      </div>
+    </section>
+
+    <!-- Tabel task -->
+    <section id="tablePanel" class="panel hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Aksi</th>
+              <th>Order</th>
+              <th>Status</th>
+              <th>Reward / Error</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody id="taskRows"></tbody>
+        </table>
+      </div>
+      <div id="tableEmpty" class="empty hidden">Belum ada task.</div>
+    </section>
+
+    <p class="small muted">
+      Data dibaca langsung dari tabel <span class="mono">public.tasks</span> memakai anon key.
+      Kredensial hanya disimpan di localStorage browser ini.
+    </p>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const LS_URL = "prsocial.monitor.url";
+      const LS_KEY = "prsocial.monitor.key";
+
+      let url = "";
+      let key = "";
+      let timer = null;
+      let loading = false;
+
+      function savedConfig() {
+        url = localStorage.getItem(LS_URL) || "";
+        key = localStorage.getItem(LS_KEY) || "";
+        $("inpUrl").value = url;
+        $("inpKey").value = key;
+      }
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return "-";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return "-";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function startOfTodayIso() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        return d.toISOString();
+      }
+
+      async function sb(path) {
+        if (!url || !key) throw new Error("URL/key Supabase belum diisi");
+        const res = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/${path}`, {
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+            Accept: "application/json",
+          },
+          cache: "no-store",
+        });
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try {
+            const data = await res.json();
+            detail = data.message || data.error_description || data.error || detail;
+          } catch (_) {
+            /* biarkan */
+          }
+          throw new Error(detail);
+        }
+        return res.json();
+      }
+
+      function setConn(ok, text) {
+        $("connDot").className = `dot ${ok ? "ok" : "err"}`;
+        $("connText").textContent = text;
+      }
+
+      function renderRows(rows) {
+        const body = $("taskRows");
+        body.innerHTML = "";
+        $("tableEmpty").classList.toggle("hidden", rows.length > 0);
+
+        for (const row of rows) {
+          const tr = document.createElement("tr");
+
+          const tdTime = document.createElement("td");
+          tdTime.className = "small muted";
+          tdTime.textContent = fmtDate(row.created_at);
+
+          const tdAction = document.createElement("td");
+          tdAction.innerHTML = `<span class="badge ${row.action === "FOLLOW" ? "follow" : "like"}">${escapeHtml(row.action)}</span>`;
+
+          const tdOrder = document.createElement("td");
+          tdOrder.className = "mono";
+          tdOrder.textContent = row.order_id;
+
+          const tdStatus = document.createElement("td");
+          tdStatus.innerHTML = `<span class="badge ${escapeHtml(row.status)}">${escapeHtml(String(row.status).toUpperCase())}</span>`;
+
+          const tdResult = document.createElement("td");
+          if (row.status === "done") {
+            tdResult.textContent = `$${Number(row.reward || 0).toFixed(2)}`;
+            tdResult.style.color = "#86efac";
+          } else if (row.status === "failed") {
+            tdResult.className = "error-text";
+            tdResult.textContent = row.error || "-";
+          } else {
+            tdResult.className = "muted";
+            tdResult.textContent = "—";
+          }
+
+          const tdLink = document.createElement("td");
+          if (row.url) {
+            const a = document.createElement("a");
+            a.href = row.url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = shorten(row.url);
+            tdLink.append(a);
+          } else {
+            tdLink.textContent = "-";
+          }
+
+          tr.append(tdTime, tdAction, tdOrder, tdStatus, tdResult, tdLink);
+          body.append(tr);
+        }
+      }
+
+      function shorten(value) {
+        try {
+          const parsed = new URL(value);
+          const path = parsed.pathname.replace(/\/+$/, "");
+          const short = `${parsed.hostname.replace("www.", "")}${path}`;
+          return short.length > 38 ? `${short.slice(0, 35)}…` : short;
+        } catch (_) {
+          return value;
+        }
+      }
+
+      function setSummary(summary) {
+        $("vPending").textContent = summary.pending;
+        $("vProcessing").textContent = summary.processing;
+        $("vDone").textContent = summary.done;
+        $("vFailed").textContent = summary.failed;
+        $("vReward").textContent = `$${summary.reward.toFixed(2)}`;
+      }
+
+      async function refresh() {
+        if (loading) return;
+        if (!url || !key) {
+          setConn(false, "Isi URL & anon key dulu");
+          return;
+        }
+
+        loading = true;
+        const since = encodeURIComponent(startOfTodayIso());
+
+        try {
+          const [rows, pending, processing, doneRows, failedRows] = await Promise.all([
+            sb("tasks?select=*&order=created_at.desc&limit=40"),
+            sb("tasks?select=id&status=eq.pending&limit=1000"),
+            sb("tasks?select=id&status=eq.processing&limit=1000"),
+            sb(`tasks?select=id,reward&status=eq.done&finished_at=gte.${since}&limit=1000`),
+            sb(`tasks?select=id&status=eq.failed&finished_at=gte.${since}&limit=1000`),
+          ]);
+
+          const reward = (doneRows || []).reduce(
+            (sum, row) => sum + Number(row.reward || 0),
+            0
+          );
+
+          setSummary({
+            pending: (pending || []).length,
+            processing: (processing || []).length,
+            done: (doneRows || []).length,
+            failed: (failedRows || []).length,
+            reward: Math.round(reward * 100) / 100,
+          });
+
+          renderRows(rows || []);
+          $("summary").classList.remove("hidden");
+          $("tablePanel").classList.remove("hidden");
+          setConn(true, "Terhubung");
+          $("lastUpdated").textContent = `Update ${fmtTime(new Date().toISOString())}`;
+        } catch (err) {
+          setConn(false, `Error: ${err.message || err}`);
+        } finally {
+          loading = false;
+        }
+      }
+
+      function restartTimer() {
+        clearInterval(timer);
+        timer = null;
+        if ($("chkAuto").checked) timer = setInterval(refresh, 5000);
+      }
+
+      $("btnSave").addEventListener("click", () => {
+        url = $("inpUrl").value.trim();
+        key = $("inpKey").value.trim();
+        localStorage.setItem(LS_URL, url);
+        localStorage.setItem(LS_KEY, key);
+        refresh();
+      });
+
+      $("btnForget").addEventListener("click", () => {
+        localStorage.removeItem(LS_URL);
+        localStorage.removeItem(LS_KEY);
+        savedConfig();
+        $("summary").classList.add("hidden");
+        $("tablePanel").classList.add("hidden");
+        setConn(false, "Kredensial dihapus");
+      });
+
+      $("btnRefresh").addEventListener("click", refresh);
+      $("chkAuto").addEventListener("change", () => {
+        restartTimer();
+        if ($("chkAuto").checked) refresh();
+      });
+
+      savedConfig();
+      restartTimer();
+      if (url && key) refresh();
+      else setConn(false, "Isi URL & anon key dulu");
+    </script>
+  </body>
+</html>

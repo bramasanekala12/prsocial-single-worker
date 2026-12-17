@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PR.Social Worker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="logo">⚡</span>
+        <div class="brand-text">
+          <h1>PR.Social Worker</h1>
+          <p class="account-line">
+            <span id="accountLabel">@belum-diatur</span>
+            <span id="modeChip" class="mode-chip">LANGSUNG</span>
+          </p>
+        </div>
+      </div>
+      <button id="btnSettings" class="icon-btn" title="Pengaturan" type="button">
+        ⚙
+      </button>
+    </header>
+
+    <div id="statusBar" class="status">
+      <span class="dot"></span>
+      <span id="statusText">Memuat...</span>
+    </div>
+
+    <main>
+      <!-- Task aktif -->
+      <section id="taskCard" class="card task" hidden>
+        <div class="task-head">
+          <span id="taskAction" class="chip">LIKE</span>
+          <span id="taskTime" class="muted"></span>
+        </div>
+        <a id="taskUrl" class="task-url" href="#" target="_blank" rel="noopener"></a>
+        <p id="taskId" class="muted small"></p>
+        <div class="btn-row">
+          <button id="btnOpen" class="btn primary" type="button">Buka link</button>
+          <button id="btnReport" class="btn success" type="button">✅ Tandai selesai</button>
+        </div>
+        <button id="btnSkip" class="link-btn subtle" type="button">Lewati task ini</button>
+      </section>
+
+      <!-- Tidak ada task -->
+      <section id="emptyCard" class="card empty">
+        <p class="empty-title">Belum ada task</p>
+        <p class="muted small">Extension akan mengecek otomatis di background.</p>
+        <button id="btnPoll" class="btn primary wide" type="button">
+          Cek task sekarang
+        </button>
+      </section>
+
+      <!-- Antrean Supabase -->
+      <section id="queueCard" class="card queue" hidden>
+        <div class="card-head">
+          <h2>Antrean Supabase</h2>
+          <span id="queueUpdated" class="muted small"></span>
+        </div>
+        <div class="stats compact">
+          <div class="stat">
+            <span id="qPending" class="stat-value">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+          <div class="stat">
+            <span id="qProcessing" class="stat-value">0</span>
+            <span class="stat-label">Proses</span>
+          </div>
+          <div class="stat">
+            <span id="qDone" class="stat-value">0</span>
+            <span class="stat-label">Done</span>
+          </div>
+          <div class="stat">
+            <span id="qFailed" class="stat-value">0</span>
+            <span class="stat-label">Gagal</span>
+          </div>
+        </div>
+        <p id="queueError" class="muted small"></p>
+      </section>
+
+      <!-- Statistik hari ini -->
+      <section class="card stats">
+        <div class="stat">
+          <span id="statDone" class="stat-value">0</span>
+          <span class="stat-label">Selesai</span>
+        </div>
+        <div class="stat">
+          <span id="statFail" class="stat-value">0</span>
+          <span class="stat-label">Gagal</span>
+        </div>
+        <div class="stat">
+          <span id="statReward" class="stat-value">$0.00</span>
+          <span class="stat-label">Reward</span>
+        </div>
+      </section>
+
+      <!-- Aktivitas -->
+      <section class="card log-card">
+        <div class="card-head">
+          <h2>Aktivitas</h2>
+          <button id="btnClearLog" class="link-btn" type="button">Bersihkan</button>
+        </div>
+        <ul id="logList" class="log-list">
+          <li class="muted small">Belum ada aktivitas.</li>
+        </ul>
+      </section>
+
+      <!-- Pengaturan -->
+      <section id="settingsPanel" class="card settings" hidden>
+        <div class="card-head">
+          <h2>Pengaturan</h2>
+          <button id="btnCloseSettings" class="link-btn" type="button">Tutup</button>
+        </div>
+
+        <label class="field">
+          <span>Token API PR.Social (dipakai bot Termux)</span>
+          <input id="inpToken" type="password" placeholder="prsa_..." autocomplete="off" spellcheck="false" />
+        </label>
+
+        <label class="field">
+          <span>Username Instagram</span>
+          <input id="inpUsername" type="text" placeholder="tanpa @" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <div class="divider"><span>Supabase (opsional)</span></div>
+        <p class="muted small note">
+          Bot Termux mengisi antrean di tabel <code>tasks</code>; extension
+          mengerjakan aksi Instagram-nya.
+        </p>
+
+        <label class="field">
+          <span>Project URL</span>
+          <input id="inpSbUrl" type="text" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <label class="field">
+          <span>Anon / public key</span>
+          <input id="inpSbKey" type="password" placeholder="eyJhbGciOi..." autocomplete="off" spellcheck="false" />
+        </label>
+
+        <div class="field">
+          <button id="btnTestSb" class="ghost small-btn" type="button">Tes koneksi Supabase</button>
+          <p id="sbTestMsg" class="note small"></p>
+        </div>
+
+        <label class="field">
+          <span>Interval cek task (saat tab kerja tertutup)</span>
+          <select id="inpInterval">
+            <option value="30">30 detik</option>
+            <option value="60">1 menit</option>
+            <option value="120">2 menit</option>
+            <option value="300">5 menit</option>
+          </select>
+        </label>
+
+        <label class="switch">
+          <input id="inpAutoPoll" type="checkbox" />
+          <span>Jalan otomatis di background</span>
+        </label>
+        <label class="switch">
+          <input id="inpAutoClick" type="checkbox" />
+          <span>Auto-klik Like/Follow (mode antrean)</span>
+        </label>
+        <label class="switch">
+          <input id="inpKeepWorker" type="checkbox" />
+          <span>Jaga tab kerja IG tetap terbuka</span>
+        </label>
+        <label class="switch">
+          <input id="inpAutoOpen" type="checkbox" />
+          <span>Buka link task otomatis</span>
+        </label>
+        <label class="switch">
+          <input id="inpCloseAfter" type="checkbox" />
+          <span>Tutup tab IG setelah aksi selesai</span>
+        </label>
+        <label class="switch">
+          <input id="inpNotify" type="checkbox" />
+          <span>Notifikasi desktop</span>
+        </label>
+
+        <button id="btnSave" class="btn primary wide" type="button">
+          Simpan pengaturan
+        </button>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span id="lastPoll">Belum pernah cek</span>
+      <span class="muted">v1.0.6</span>
+    </footer>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
