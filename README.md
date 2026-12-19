@@ -1,10 +1,5 @@
 # PR.Social Worker folder_project_anda — Termux + Supabase + Chrome Extension
 
-Versi baru di folder `folder_project_anda/` (folder root lama tetap utuh). Isi file bot,
-extension, monitor, dan schema disamakan dengan versi asli di root, tetapi
-**semua kredensial (token PR.Social, username IG, Supabase URL, dan key)
-sengaja dikosongkan** agar aman di repo publik. Isi punya Anda sendiri secara
-lokal dan jangan di-commit.
 
 Pipeline:
 
